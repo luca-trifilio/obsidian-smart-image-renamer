@@ -20,8 +20,10 @@ jobs:
 
       - name: Check release label
         id: label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
-          labels='${{ toJSON(github.event.pull_request.labels.*.name) }}'
+          labels="$LABELS"
 
           if echo "$labels" | grep -q "release:major"; then
             echo "has_label=true" >> $GITHUB_OUTPUT
