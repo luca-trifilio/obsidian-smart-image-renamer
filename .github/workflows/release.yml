@@ -44,8 +44,10 @@ jobs:
     steps:
       - name: Check release label
         id: check
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
-          labels='${{ toJSON(github.event.pull_request.labels.*.name) }}'
+          labels="$LABELS"
 
           if echo "$labels" | grep -q "release:major"; then
             echo "should_release=true" >> $GITHUB_OUTPUT
@@ -121,11 +123,13 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Untrusted text: passed as data, never expanded into the script.
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           new_version="${{ steps.version.outputs.new_version }}"
           bump_type="${{ needs.check-release.outputs.bump_type }}"
           pr_number="${{ github.event.pull_request.number }}"
-          pr_title="${{ github.event.pull_request.title }}"
+          pr_title="$PR_TITLE"
 
           gh release create "$new_version" \
             --title="$new_version" \
