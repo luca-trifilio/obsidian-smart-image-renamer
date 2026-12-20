@@ -99,13 +99,14 @@ describe('FileService', () => {
 				fileService.updateSettings(settings);
 			});
 
-			it('should return path with number 1 when no files exist', async () => {
+			it('should omit the suffix when no files exist', async () => {
 				const path = await fileService.getAvailablePath('folder', 'note', 'png');
 
-				expect(path).toBe('folder/note 1.png');
+				expect(path).toBe('folder/note.png');
 			});
 
 			it('should increment number when file exists', async () => {
+				(app.vault as Vault)._addFile(new TFile('folder/note.png'));
 				const existingFile = new TFile('folder/note 1.png');
 				(app.vault as Vault)._addFile(existingFile);
 
@@ -115,6 +116,7 @@ describe('FileService', () => {
 			});
 
 			it('should find next available number', async () => {
+				(app.vault as Vault)._addFile(new TFile('folder/note.png'));
 				(app.vault as Vault)._addFile(new TFile('folder/note 1.png'));
 				(app.vault as Vault)._addFile(new TFile('folder/note 2.png'));
 				(app.vault as Vault)._addFile(new TFile('folder/note 3.png'));
@@ -127,7 +129,22 @@ describe('FileService', () => {
 			it('should work without folder path', async () => {
 				const path = await fileService.getAvailablePath('', 'note', 'png');
 
-				expect(path).toBe('note 1.png');
+				expect(path).toBe('note.png');
+			});
+
+			it.each([
+				{ existing: ['Note.png'], expected: 'Note 1.png' },
+				{ existing: ['Note.png', 'Note 1.png', 'Note 3.png'], expected: 'Note 2.png' },
+				{ existing: ['Note 1.png', 'Note 2.png'], expected: 'Note.png' }
+			])('should select $expected without changing existing images', async ({ existing, expected }) => {
+				const files = existing.map(path => new TFile(path));
+				for (const file of files) (app.vault as Vault)._addFile(file);
+
+				expect(await fileService.getAvailablePath('', 'Note', 'png')).toBe(expected);
+				expect(app.fileManager.renameFile).not.toHaveBeenCalled();
+				files.forEach((file, index) => {
+					expect(app.vault.getAbstractFileByPath(existing[index])).toBe(file);
+				});
 			});
 		});
 
