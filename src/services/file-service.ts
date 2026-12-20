@@ -82,12 +82,11 @@ export class FileService {
 				}
 			}
 		} else {
-			// Sequential mode
+			const basePath = folderPath ? `${folderPath}/${baseName}` : baseName;
+			filePath = `${basePath}.${extension}`;
 			let n = 1;
-			while (true) {
-				const fileName = `${baseName} ${n}.${extension}`;
-				filePath = folderPath ? `${folderPath}/${fileName}` : fileName;
-				if (!this.app.vault.getAbstractFileByPath(filePath)) break;
+			while (this.app.vault.getAbstractFileByPath(filePath)) {
+				filePath = `${basePath} ${n}.${extension}`;
 				n++;
 			}
 		}

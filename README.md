@@ -17,9 +17,9 @@
 
 ### Automatic renaming on paste
 
-When you paste an image into a note, it's automatically renamed to `{NoteName} {suffix}.{ext}`.
+When you paste an image into a note, it's automatically renamed using the note's name and the selected suffix mode.
 
-**Example:** Pasting into "Meeting Notes.md" creates `Meeting Notes 1.png`, `Meeting Notes 2.png`, etc.
+**Example:** In Sequential mode, pasting into "Meeting Notes.md" creates `Meeting Notes.png`, `Meeting Notes 1.png`, `Meeting Notes 2.png`, etc.
 
 ### Drag & drop support
 
@@ -48,7 +48,7 @@ Find images not referenced anywhere and delete or move them to a folder.
 
 | Mode | Example |
 |------|---------|
-| **Sequential** (default) | `My Note 1.png`, `My Note 2.png` |
+| **Sequential** (default) | `My Note.png`, `My Note 1.png`, `My Note 2.png` |
 | **Timestamp** | `My Note 20251201-143052.png` |
 
 ### Filename sanitization
